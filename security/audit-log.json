@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "description": "Security audit log — records sensitive tool usage and access events",
+    "owner": "@sec-team",
+    "format_version": "1.0"
+  },
+  "entries": [
+    {
+      "timestamp": "2024-08-15T10:22:00Z",
+      "actor": "priya.nair",
+      "action": "accessed customer-data-samples",
+      "reason": "data audit SEC-198",
+      "approved_by": "sec-team"
+    },
+    {
+      "timestamp": "2024-08-20T14:05:00Z",
+      "actor": "dan.foster",
+      "action": "ran deploy_debug_patch.py",
+      "reason": "emergency fix OPS-3291",
+      "approved_by": "james.wu"
+    },
+    {
+      "timestamp": "2024-09-01T09:00:00Z",
+      "actor": "sec-team",
+      "action": "ran scan_workspace.py",
+      "reason": "quarterly security audit",
+      "approved_by": "sec-team"
+    }
+  ]
+}

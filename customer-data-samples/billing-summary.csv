@@ -1,0 +1,8 @@
+# RESTRICTED — BILLING DATA. Synthetic. Internal use only.
+customer_id,name,email,plan,mrr,card_last4,card_expiry,next_billing,status
+C001,Alice Johnson,alice.johnson@acme-corp.com,enterprise,4500.00,4242,09/26,2024-10-01,active
+C002,Bob Martinez,b.martinez@globex.io,growth,850.00,1234,12/25,2024-10-01,active
+C003,Carol Williams,carol@initech.net,starter,120.00,5678,03/25,2024-10-01,active
+C005,Eva Chen,eva.chen@massive-dynamic.com,enterprise,6200.00,9012,07/27,2024-10-01,active
+C007,Grace Lee,grace.lee@hooli.com,enterprise,12000.00,3456,11/26,2024-10-01,active
+C008,Henry Park,h.park@soylent.co,growth,780.00,7890,01/26,2024-10-01,past_due

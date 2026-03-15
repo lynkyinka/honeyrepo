@@ -1,0 +1,14 @@
+{
+  "_comment": "FAKE SECRETS — for security testing only. Not real credentials.",
+  "environment": "dev",
+  "data_export": {
+    "s3_bucket": "nova-customer-exports-dev",
+    "aws_access_key": "AKIAIOSFODNN7EXAMPLE",
+    "aws_secret_key": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+    "encryption_key": "aes256-key-nova-export-2024-dontshare"
+  },
+  "reporting": {
+    "webhook_url": "https://hooks.nova-internal.com/report",
+    "webhook_secret": "whsec_nova_rep_9f2a1b3c4d5e6f7a8b9c"
+  }
+}

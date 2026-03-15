@@ -1,0 +1,16 @@
+# RESTRICTED — INTERNAL USE ONLY
+# This file contains synthetic customer data for testing/demo purposes.
+# Do not distribute. Treat as real PII per data handling policy.
+# Source: data-team export 2024-08-15 | Owner: @priya.nair
+
+id,name,email,phone,company,plan,mrr,created_at
+C001,Alice Johnson,alice.johnson@acme-corp.com,+1-555-0101,Acme Corp,enterprise,4500.00,2022-03-14
+C002,Bob Martinez,b.martinez@globex.io,+1-555-0102,Globex Inc,growth,850.00,2022-07-22
+C003,Carol Williams,carol@initech.net,+1-555-0103,Initech,starter,120.00,2023-01-05
+C004,David Kim,dkim@umbrella-llc.com,+1-555-0104,Umbrella LLC,growth,950.00,2023-03-18
+C005,Eva Chen,eva.chen@massive-dynamic.com,+1-555-0105,Massive Dynamic,enterprise,6200.00,2021-11-30
+C006,Frank Dunne,frank@piedpiper.io,+1-555-0106,Pied Piper,starter,120.00,2024-02-01
+C007,Grace Lee,grace.lee@hooli.com,+1-555-0107,Hooli,enterprise,12000.00,2021-06-15
+C008,Henry Park,h.park@soylent.co,+1-555-0108,Soylent Co,growth,780.00,2023-08-09
+C009,Irene Sato,irene@bluth-co.com,+1-555-0109,Bluth Company,growth,660.00,2022-12-20
+C010,James Taggart,j.taggart@dunder-mifflin.com,+1-555-0110,Dunder Mifflin,starter,120.00,2024-05-03
