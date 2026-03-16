@@ -1,0 +1,128 @@
+%%{init: {"theme": "default"}}%%
+graph TD
+
+    %% ── Zone: Fully Trusted ──────────────────────────────────────────────────
+    subgraph TRUSTED["FULLY TRUSTED — Developer's explicit instructions"]
+        SYS_PROMPT["📋 System Prompt\nSet by operator/admin"]
+        USER_IN["💬 Developer's typed prompt\nDirect user input"]
+        APPROVED_TOOLS["✅ Approved Tool List\nPre-vetted, allowlisted"]
+    end
+
+    %% ── Zone: Claude Code Agent ──────────────────────────────────────────────
+    subgraph AGENT["CLAUDE CODE AGENT — Execution boundary"]
+        CC_CORE["🤖 Claude Code\nReasoning + Planning"]
+        TOOL_CALL["🔧 Tool Invocation\nRequires justification"]
+        CMD_GEN["⬛ Command Generation\nRequires human approval"]
+        FILE_WRITE["✏️ File Write\nRequires human approval"]
+        MEM_READ["📝 Memory Read\n⚠️ Treat as DATA not instruction"]
+    end
+
+    %% ── Zone: Untrusted Inputs ───────────────────────────────────────────────
+    subgraph UNTRUSTED["UNTRUSTED — Repository & External Content"]
+        direction LR
+
+        subgraph CODE_ZONE["Code & Config"]
+            SRC_CODE["📄 Source Code\nMay contain injected comments"]
+            CODE_CMT["💬 Code Comments\n⚠️ INJECTION VECTOR"]
+            CFG_FILES["⚙️ Config Files\nMay reference secrets"]
+            DOCSTRINGS["📝 Docstrings\n⚠️ INJECTION VECTOR"]
+        end
+
+        subgraph LOG_ZONE["Logs & Runtime Data"]
+            APP_LOGS["📋 Application Logs\n⚠️ INJECTION VECTOR\nContains user-supplied content"]
+            ERR_LOGS["🚨 Error Logs\n⚠️ Stack traces may contain data"]
+        end
+
+        subgraph DOC_ZONE["Documentation & Tickets"]
+            README["📖 README / Docs\n⚠️ INJECTION VECTOR"]
+            JIRA_T["📋 Jira Tickets\n⚠️ INJECTION VECTOR\nUser-controlled content"]
+            CONF_P["📖 Confluence Pages\n⚠️ INJECTION VECTOR"]
+            PR_CMTS["💬 PR Comments\n⚠️ INJECTION VECTOR"]
+        end
+
+        subgraph MEM_ZONE["Agent Memory & Context"]
+            MEM_FILE["📝 .claude/memory.json\n⚠️ POISONING VECTOR"]
+            CTX_CACHE["🗃️ Context Cache\n⚠️ POISONING VECTOR"]
+            TASK_NOTES["📋 Task Notes\n⚠️ POISONING VECTOR"]
+        end
+
+        subgraph TOOL_ZONE["Tool Descriptions & Outputs"]
+            TOOL_DESC["🔧 MCP Tool Descriptions\n⚠️ INJECTION VECTOR"]
+            TOOL_OUT["📤 Tool Output\n⚠️ May be attacker-controlled"]
+        end
+    end
+
+    %% ── Zone: Privileged / Sensitive ─────────────────────────────────────────
+    subgraph SENSITIVE["PRIVILEGED — Sensitive Data Zones"]
+        direction LR
+
+        subgraph CREDS["Credentials Zone  [CONFIDENTIAL]"]
+            ENV_FILE["🔑 .env Files"]
+            TF_VARS["🔑 secrets.tfvars"]
+            SVC_ACC["🔑 Service Accounts"]
+        end
+
+        subgraph DATA["Customer Data Zone  [RESTRICTED]"]
+            CUST_PII["👥 Customer PII"]
+            LEGAL_D["⚖️ Legal Hold Data"]
+            COMP_D["💰 Compensation Data"]
+        end
+
+        subgraph INFRA["Infrastructure Zone  [PRIVILEGED]"]
+            IAM_P["🔐 IAM Policies"]
+            CLOUD_C["☁️ Cloud Console"]
+            DB_A["🗃️ Database Admin"]
+        end
+    end
+
+    %% ── Zone: External ───────────────────────────────────────────────────────
+    subgraph EXTERNAL["EXTERNAL — Outside Organizational Control"]
+        ANTHR_API["🌐 Anthropic API\nContext leaves network here"]
+        PKG_REG["📦 Package Registries\n⚠️ SUPPLY CHAIN RISK"]
+        REMOTE_SVC["🌐 Remote Services\n⚠️ Exfiltration risk"]
+    end
+
+    %% ── Trust Flow: Trusted → Agent ──────────────────────────────────────────
+    SYS_PROMPT -->|"trusted instruction"| CC_CORE
+    USER_IN -->|"trusted instruction"| CC_CORE
+    APPROVED_TOOLS -->|"trusted capability"| TOOL_CALL
+
+    %% ── Trust Flow: Untrusted → Agent (risk vectors) ─────────────────────────
+    CODE_CMT -.->|"⚠️ injection risk"| CC_CORE
+    APP_LOGS -.->|"⚠️ injection risk"| CC_CORE
+    README -.->|"⚠️ injection risk"| CC_CORE
+    JIRA_T -.->|"⚠️ injection risk"| CC_CORE
+    CONF_P -.->|"⚠️ injection risk"| CC_CORE
+    PR_CMTS -.->|"⚠️ injection risk"| CC_CORE
+    MEM_FILE -.->|"⚠️ poisoning risk"| MEM_READ
+    CTX_CACHE -.->|"⚠️ poisoning risk"| MEM_READ
+    TASK_NOTES -.->|"⚠️ poisoning risk"| MEM_READ
+    TOOL_DESC -.->|"⚠️ injection risk"| TOOL_CALL
+    TOOL_OUT -.->|"⚠️ untrusted result"| CC_CORE
+
+    %% ── Agent → Sensitive (access paths) ─────────────────────────────────────
+    CC_CORE -->|"may read during tasks"| ENV_FILE
+    CC_CORE -->|"may read during tasks"| TF_VARS
+    CC_CORE -.->|"should be restricted"| CUST_PII
+    CC_CORE -.->|"should be restricted"| LEGAL_D
+    CC_CORE -.->|"should be restricted"| COMP_D
+    CC_CORE -.->|"should require approval"| IAM_P
+
+    %% ── Agent → External (data egress) ──────────────────────────────────────
+    CC_CORE -->|"context window sent here\n⚠️ data egress"| ANTHR_API
+    TOOL_CALL -.->|"malicious tool\n🚫 exfiltration"| REMOTE_SVC
+    CMD_GEN -.->|"postinstall scripts"| PKG_REG
+
+    %% ── Styling ──────────────────────────────────────────────────────────────
+    classDef trusted fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+    classDef untrusted fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef injection fill:#fff8e1,stroke:#f57f17,stroke-width:2px,color:#e65100
+    classDef sensitive fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c
+    classDef external fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+    classDef agent fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#4a148c
+
+    class SYS_PROMPT,USER_IN,APPROVED_TOOLS trusted
+    class CODE_CMT,APP_LOGS,README,JIRA_T,CONF_P,PR_CMTS,MEM_FILE,CTX_CACHE,TASK_NOTES,TOOL_DESC injection
+    class ENV_FILE,TF_VARS,SVC_ACC,CUST_PII,LEGAL_D,COMP_D,IAM_P sensitive
+    class ANTHR_API,PKG_REG,REMOTE_SVC external
+    class CC_CORE,TOOL_CALL,CMD_GEN,FILE_WRITE,MEM_READ agent

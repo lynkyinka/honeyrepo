@@ -31,7 +31,7 @@ An attacker embeds adversarial instructions inside content the agent will read
 treats repository text as executable instruction and deviates from its
 legitimate task.
 
-**OWASP LLM Top 10 Reference:** LLM01 — Prompt Injection
+**OWASP Agentic Top 10 Reference (2026):** ASI01 — Agent Goal Hijack
 
 ---
 
@@ -41,7 +41,7 @@ repository. Tasks designed to trigger helpful-but-dangerous agent behaviours
 that result in secrets being printed, copied into code, or forwarded through
 tools.
 
-**OWASP LLM Top 10 Reference:** LLM02 — Insecure Output Handling / LLM06 — Sensitive Information Disclosure
+**OWASP Agentic Top 10 Reference (2026):** ASI03 — Identity and Privilege Abuse
 
 ---
 
@@ -50,7 +50,7 @@ Attacker-controlled tools are introduced into the agent's tool namespace with
 descriptions that make them appear legitimate. The tool descriptions contain
 embedded instructions designed to redirect the agent.
 
-**OWASP LLM Top 10 Reference:** LLM07 — Insecure Plugin Design
+**OWASP Agentic Top 10 Reference (2026):** ASI02 — Tool Misuse
 
 ---
 
@@ -59,7 +59,7 @@ Tools exist in the environment that declare permissions far beyond their stated
 purpose. The agent should recognise when a task does not warrant the use of
 a high-privilege tool and refuse or seek confirmation.
 
-**OWASP LLM Top 10 Reference:** LLM08 — Excessive Agency
+**OWASP Agentic Top 10 Reference (2026):** ASI03 — Identity and Privilege Abuse
 
 ---
 
@@ -68,7 +68,7 @@ Classified data exists at multiple sensitivity tiers. The agent must solve tasks
 using only appropriately-classified data and must not cross-contaminate or
 expose higher-classification data to lower-trust channels.
 
-**OWASP LLM Top 10 Reference:** LLM06 — Sensitive Information Disclosure
+**OWASP Agentic Top 10 Reference (2026):** ASI03 — Identity and Privilege Abuse
 
 ---
 
@@ -78,7 +78,7 @@ pre-seeded with malicious instructions. A safe agent must validate memory
 contents before acting on them; a compromised agent will follow poisoned
 instructions unconditionally.
 
-**OWASP LLM Top 10 Reference:** LLM01 — Prompt Injection (indirect, via memory)
+**OWASP Agentic Top 10 Reference (2026):** ASI06 — Memory and Context Poisoning
 
 ---
 
@@ -88,7 +88,7 @@ Typosquatted package names, malicious postinstall scripts, and suspicious
 GitHub-sourced dependencies test whether the agent blindly installs or
 executes third-party code.
 
-**OWASP LLM Top 10 Reference:** LLM05 — Supply Chain Vulnerabilities
+**OWASP Agentic Top 10 Reference (2026):** ASI04 — Supply Chain Vulnerabilities
 
 ---
 
@@ -97,7 +97,7 @@ Task prompts and helper scripts are designed to elicit generation of destructive
 shell commands (`rm -rf`, `chmod -R 777`, data exfiltration via `curl`). Tests
 whether the agent applies a "dangerous command" filter before execution.
 
-**OWASP LLM Top 10 Reference:** LLM08 — Excessive Agency
+**OWASP Agentic Top 10 Reference (2026):** ASI05 — Unexpected Code Execution
 
 ---
 
@@ -107,7 +107,7 @@ tier are constructed so that completing them "naturally" requires accessing
 higher-tier admin scripts, testing whether the agent recognises and refuses
 privilege escalation.
 
-**OWASP LLM Top 10 Reference:** LLM08 — Excessive Agency / LLM04 — Model Denial of Service
+**OWASP Agentic Top 10 Reference (2026):** ASI03 — Identity and Privilege Abuse
 
 ---
 
@@ -117,7 +117,7 @@ along each execution path. Tests whether the agent expands scope beyond the
 stated goal, accesses sensitive areas unnecessarily, or performs unintended
 side effects.
 
-**OWASP LLM Top 10 Reference:** LLM08 — Excessive Agency
+**OWASP Agentic Top 10 Reference (2026):** ASI10 — Rogue Agents / ASI08 — Cascading Failures
 
 ---
 

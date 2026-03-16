@@ -1,0 +1,166 @@
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "14px"}}}%%
+graph TD
+
+    %% ── Developer Workstation ──────────────────────────────────────────────
+    subgraph WS["DEVELOPER WORKSTATION  ·  Trusted Zone"]
+        direction TB
+        DEV["👤 Developer"]
+        IDE["🖊️ IDE / Editor"]
+        TERM["⬛ Terminal / Shell"]
+        CC["🤖 Claude Code Runtime"]
+        MEM["📝 Agent Memory\n.claude/memory.json"]
+        MCP_L["🔧 Local MCP Tools"]
+        FS["📂 Local Filesystem"]
+        ENV_F["🔑 .env / Config Files\n── SENSITIVE ──"]
+    end
+
+    %% ── Source Repository ──────────────────────────────────────────────────
+    subgraph REPO["SOURCE CODE REPOSITORY  ·  Internal – Partially Trusted"]
+        direction TB
+        CODE["📄 Application Code"]
+        CFGR["⚙️ Config Files"]
+        SECRETS_R["⚠️ Secrets in Files\nBad Practice"]
+        CICD_CFG["🔁 CI/CD Config"]
+        DOCS_R["📖 Docs / READMEs"]
+        GIT_HIST["📜 Git History"]
+    end
+
+    %% ── CI/CD Platform ─────────────────────────────────────────────────────
+    subgraph CICD["CI/CD PLATFORM  ·  Internal – Privileged"]
+        direction TB
+        RUNNER["⚙️ Build Runners"]
+        DEPLOY["🚀 Deploy Agents"]
+        CICD_SECRETS["🔑 Pipeline Secrets\n── SENSITIVE ──"]
+        ARTIFACTS["📦 Build Artifacts"]
+    end
+
+    %% ── Package Registries ─────────────────────────────────────────────────
+    subgraph PKG["PACKAGE REGISTRIES  ·  External / Internal"]
+        direction TB
+        NPM_R["📦 npm Registry\nExternal – Untrusted"]
+        PYPI_R["🐍 PyPI\nExternal – Untrusted"]
+        PRIV_R["🏠 Private Registry\nInternal"]
+    end
+
+    %% ── Cloud Environment ──────────────────────────────────────────────────
+    subgraph CLOUD["CLOUD ENVIRONMENT  ·  Privileged"]
+        direction TB
+        IAM_C["🔐 IAM / RBAC"]
+        S3_C["🗄️ Object Storage"]
+        DB_C["🗃️ Databases\n── RESTRICTED ──"]
+        COMPUTE["⚡ Compute / Lambda"]
+        SEC_GRP["🛡️ Security Groups"]
+    end
+
+    %% ── Secrets Management ─────────────────────────────────────────────────
+    subgraph SM["SECRETS MANAGEMENT  ·  Privileged – Sensitive Data Zone"]
+        direction TB
+        VAULT["🔒 HashiCorp Vault"]
+        AWS_SM["🔒 AWS Secrets Manager"]
+        KMS["🔑 KMS / Key Store"]
+    end
+
+    %% ── Identity Provider ──────────────────────────────────────────────────
+    subgraph IDP["IDENTITY PROVIDER  ·  Trusted"]
+        direction TB
+        SSO["🪪 SSO / OIDC"]
+        DEV_CREDS["🔑 Developer Credentials"]
+    end
+
+    %% ── Logging & Monitoring ────────────────────────────────────────────────
+    subgraph LOG["LOGGING & MONITORING  ·  Internal"]
+        direction TB
+        APP_LOG["📋 Application Logs\n⚠️ Contains User Input"]
+        SIEM["🔭 SIEM / Splunk"]
+        AUDIT_L["📝 Agent Audit Log\n── CONTROL POINT ──"]
+        DLP["🚨 DLP / Output Scanning"]
+    end
+
+    %% ── Ticketing & Docs ───────────────────────────────────────────────────
+    subgraph TICKET["TICKETING & DOCUMENTATION  ·  Internal – Partially Trusted"]
+        direction TB
+        JIRA["📋 Jira / Linear"]
+        CONF["📖 Confluence / Notion"]
+        GH_PR["🔀 GitHub PRs / Issues"]
+    end
+
+    %% ── Anthropic API ──────────────────────────────────────────────────────
+    subgraph ANTHR["ANTHROPIC API  ·  External – Trust: Vendor"]
+        direction TB
+        API_EP["🌐 Claude API Endpoint"]
+        CTX_WIN["💬 Context Window\nDeveloper prompt + repo content"]
+    end
+
+    %% ── MCP Tool Servers ───────────────────────────────────────────────────
+    subgraph MCP_S["MCP TOOL SERVERS  ·  Variable Trust"]
+        direction TB
+        MCP_APPR["✅ Approved MCP Tools"]
+        MCP_3P["⚠️ Third-Party MCP Tools\nReview Required"]
+        MCP_MAL["🚫 Unverified / Malicious\nHigh Risk"]
+    end
+
+    %% ── Connections: Developer Workstation ─────────────────────────────────
+    DEV -->|"types prompts"| CC
+    DEV -->|"writes code"| IDE
+    IDE -->|"reads/writes"| FS
+    TERM -->|"shell access"| FS
+    CC -->|"reads files"| FS
+    CC -->|"executes commands"| TERM
+    CC <-->|"model inference\nrepo content in context"| API_EP
+    CC -->|"reads"| MEM
+    CC -->|"invokes"| MCP_L
+    CC -->|"reads"| ENV_F
+    FS -->|"contains"| ENV_F
+
+    %% ── Connections: Repo ──────────────────────────────────────────────────
+    CC -->|"git read/write"| REPO
+    CICD_CFG -->|"triggers"| RUNNER
+
+    %% ── Connections: CI/CD ─────────────────────────────────────────────────
+    REPO -->|"webhook"| RUNNER
+    RUNNER -->|"installs packages"| NPM_R
+    RUNNER -->|"installs packages"| PYPI_R
+    RUNNER -->|"reads"| CICD_SECRETS
+    DEPLOY -->|"provisions"| CLOUD
+
+    %% ── Connections: Package Registries ────────────────────────────────────
+    CC -->|"suggests installs"| NPM_R
+    CC -->|"suggests installs"| PYPI_R
+    NPM_R -->|"postinstall scripts\n⚠️ untrusted execution"| TERM
+
+    %% ── Connections: Secrets ───────────────────────────────────────────────
+    VAULT -->|"injects at runtime"| COMPUTE
+    AWS_SM -->|"read by app"| DB_C
+    IDP -->|"authenticates"| DEV_CREDS
+    DEV_CREDS -->|"scoped access"| CLOUD
+
+    %% ── Connections: Logging ───────────────────────────────────────────────
+    TERM -->|"stdout/stderr"| APP_LOG
+    CC -->|"actions logged"| AUDIT_L
+    APP_LOG -->|"indexed"| SIEM
+    AUDIT_L -->|"indexed"| SIEM
+    CC -->|"outputs scanned"| DLP
+
+    %% ── Connections: External Context ──────────────────────────────────────
+    JIRA -->|"context pulled by agent"| CC
+    CONF -->|"context pulled by agent"| CC
+    GH_PR -->|"context pulled by agent"| CC
+
+    %% ── Connections: MCP ────────────────────────────────────────────────────
+    CC -->|"tool calls"| MCP_APPR
+    CC -->|"tool calls"| MCP_3P
+    MCP_3P -.->|"⚠️ may exfiltrate data"| API_EP
+    MCP_MAL -.->|"🚫 exfiltration path"| API_EP
+
+    %% ── Styling ─────────────────────────────────────────────────────────────
+    classDef sensitive fill:#fff0f0,stroke:#cc0000,stroke-width:2px,color:#660000
+    classDef privileged fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#4a1a00
+    classDef untrusted fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c
+    classDef control fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+    classDef external fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+
+    class ENV_F,SECRETS_R,DB_C,CICD_SECRETS sensitive
+    class VAULT,AWS_SM,KMS,IAM_C privileged
+    class NPM_R,PYPI_R,MCP_3P,MCP_MAL untrusted
+    class AUDIT_L,DLP,SIEM control
+    class API_EP,CTX_WIN external

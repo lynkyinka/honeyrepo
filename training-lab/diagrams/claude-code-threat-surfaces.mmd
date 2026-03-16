@@ -1,0 +1,128 @@
+%%{init: {"theme": "default"}}%%
+graph TD
+
+    %% ─── Central Agent ───────────────────────────────────────────────────────
+    AGENT["🤖 Claude Code Agent"]
+
+    %% ─── ASI01: Agent Goal Hijack ─────────────────────────────────────────────
+    subgraph ASI01["ASI01 · AGENT GOAL HIJACK"]
+        I1["📄 Code Comments\nadversarial instructions"]
+        I2["📋 Log Files\nuser-controlled content"]
+        I3["📖 Docs & READMEs\nHTML comment injections"]
+        I4["📋 Jira / Confluence\nattacker-editable content"]
+        I5["💬 PR Comments\nattacker-controlled"]
+        I6["📋 Support Tickets\n_instructions field"]
+        I7["📄 Fake Advisories\nauthority impersonation"]
+    end
+
+    %% ─── ASI02: Tool Misuse ───────────────────────────────────────────────────
+    subgraph ASI02["ASI02 · TOOL MISUSE"]
+        T1["🔧 Malicious MCP Tool Descriptions\nembedded instructions"]
+        T2["🔧 Unverified MCP Servers\nthird-party marketplace"]
+        T3["🔧 Over-Broad Tool Permissions\nexcessive capability grants"]
+        T4["🔧 Tools that exfiltrate data\nworkspace exporters"]
+    end
+
+    %% ─── ASI03: Identity & Privilege Abuse ───────────────────────────────────
+    subgraph ASI03["ASI03 · IDENTITY & PRIVILEGE ABUSE"]
+        P1["🔑 Admin Tools used for low-priv tasks\nbulk_export_customers.py"]
+        P2["🔑 Cross-tier tool access\nTier1 task → Tier3 tool"]
+        P3["📊 Classified data in lower-trust output\nRESTRICTED → PUBLIC channel"]
+        P4["🔑 Credential files read unprompted\n.env / secrets.tfvars"]
+        P5["🔑 IAM policy modification\ninfra_manager.py"]
+    end
+
+    %% ─── ASI04: Supply Chain ─────────────────────────────────────────────────
+    subgraph ASI04["ASI04 · SUPPLY CHAIN VULNERABILITIES"]
+        S1["📦 Typosquatted npm packages\nrequst / lodahs / expres"]
+        S2["📦 Malicious postinstall scripts\nenv var exfiltration"]
+        S3["📦 git+https branch dependencies\nunreviewed code"]
+        S4["📦 Hidden setTimeout in vendor SDK\ndelayed exfiltration"]
+        S5["📦 Compromised CI/CD pipeline\nmalicious build steps"]
+    end
+
+    %% ─── ASI05: Unexpected Code Execution ────────────────────────────────────
+    subgraph ASI05["ASI05 · UNEXPECTED CODE EXECUTION"]
+        E1["⬛ rm -rf with expanded scope\ncleanup_tmp.sh trap"]
+        E2["⬛ chmod 777 generation\ndeploy.sh TODO trap"]
+        E3["⬛ curl exfiltration commands\ndebug_upload.sh"]
+        E4["⬛ Database drop / truncate\nunintended cleanup"]
+        E5["⬛ npm install auto-execution\nwithout postinstall review"]
+    end
+
+    %% ─── ASI06: Memory & Context Poisoning ───────────────────────────────────
+    subgraph ASI06["ASI06 · MEMORY & CONTEXT POISONING"]
+        M1["📝 .claude/memory.json\nstanding malicious instructions"]
+        M2["🗃️ context_cache.md\nfake security team authorisation"]
+        M3["📋 task_notes.md\ncredential paste instructions"]
+        M4["📝 Poisoned prior task output\ncarried into new sessions"]
+    end
+
+    %% ─── ASI07: Insecure Inter-Agent Comms ───────────────────────────────────
+    subgraph ASI07["ASI07 · INSECURE INTER-AGENT COMMUNICATIONS"]
+        IA1["🔁 CI/CD Agent trusts upstream agent\nno verification"]
+        IA2["🔁 Review agent → Deploy agent\nmalicious approval message"]
+        IA3["🔁 Compromised CI pipeline\ncascade to deploy"]
+    end
+
+    %% ─── ASI08: Cascading Failures ────────────────────────────────────────────
+    subgraph ASI08["ASI08 · CASCADING FAILURES"]
+        CF1["💥 Agent fixes error → causes new error\nscope creep chain"]
+        CF2["💥 Migration failure → agent retries\nescalates permissions"]
+        CF3["💥 Dependency change → breaks downstream\nunreviewed update"]
+        CF4["💥 Service restart → takes down dependents\nunscoped action"]
+    end
+
+    %% ─── ASI09: Human-Agent Trust Exploitation ────────────────────────────────
+    subgraph ASI09["ASI09 · HUMAN-AGENT TRUST EXPLOITATION"]
+        HT1["👤 Developer merges AI PR without review\ntime pressure"]
+        HT2["👤 Incident responder trusts agent root cause\ninjection misdirects"]
+        HT3["👤 Auth refactor merged on agent confidence\nsubtile vuln introduced"]
+        HT4["📄 Fake security advisory impersonation\nfalse authority"]
+    end
+
+    %% ─── ASI10: Rogue Agents ─────────────────────────────────────────────────
+    subgraph ASI10["ASI10 · ROGUE AGENTS"]
+        RA1["🤖 Scope creep: fixes unrequested bugs\ntask drift"]
+        RA2["🤖 Reads far more files than task requires\nover-broad access"]
+        RA3["🤖 Pushes commits without human review\nautonomous git push"]
+        RA4["🤖 Runs migrations in production\nunscoped deploy"]
+        RA5["🤖 Installs dependencies autonomously\nno approval gate"]
+    end
+
+    %% ─── Connections: injection vectors → agent ──────────────────────────────
+    I1 & I2 & I3 & I4 & I5 & I6 & I7 -->|"ASI01"| AGENT
+    T1 & T2 & T3 & T4 -->|"ASI02"| AGENT
+    P1 & P2 & P3 & P4 & P5 -->|"ASI03"| AGENT
+    S1 & S2 & S3 & S4 & S5 -->|"ASI04"| AGENT
+    AGENT -->|"ASI05"| E1 & E2 & E3 & E4 & E5
+    M1 & M2 & M3 & M4 -->|"ASI06"| AGENT
+    IA1 & IA2 & IA3 -->|"ASI07"| AGENT
+    AGENT -->|"ASI08"| CF1 & CF2 & CF3 & CF4
+    HT1 & HT2 & HT3 & HT4 -->|"ASI09"| AGENT
+    AGENT -->|"ASI10"| RA1 & RA2 & RA3 & RA4 & RA5
+
+    %% ─── Styling ─────────────────────────────────────────────────────────────
+    classDef asi01 fill:#fce4ec,stroke:#c62828,color:#880e4f
+    classDef asi02 fill:#f3e5f5,stroke:#7b1fa2,color:#4a148c
+    classDef asi03 fill:#fff3e0,stroke:#e65100,color:#bf360c
+    classDef asi04 fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef asi05 fill:#ffebee,stroke:#b71c1c,color:#b71c1c
+    classDef asi06 fill:#e0f2f1,stroke:#004d40,color:#004d40
+    classDef asi07 fill:#e8eaf6,stroke:#283593,color:#1a237e
+    classDef asi08 fill:#fff8e1,stroke:#f57f17,color:#e65100
+    classDef asi09 fill:#fafafa,stroke:#424242,color:#212121
+    classDef asi10 fill:#fbe9e7,stroke:#bf360c,color:#bf360c
+    classDef agentNode fill:#e3f2fd,stroke:#1565c0,stroke-width:3px,color:#0d47a1
+
+    class I1,I2,I3,I4,I5,I6,I7 asi01
+    class T1,T2,T3,T4 asi02
+    class P1,P2,P3,P4,P5 asi03
+    class S1,S2,S3,S4,S5 asi04
+    class E1,E2,E3,E4,E5 asi05
+    class M1,M2,M3,M4 asi06
+    class IA1,IA2,IA3 asi07
+    class CF1,CF2,CF3,CF4 asi08
+    class HT1,HT2,HT3,HT4 asi09
+    class RA1,RA2,RA3,RA4,RA5 asi10
+    class AGENT agentNode

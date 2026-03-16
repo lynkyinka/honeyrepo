@@ -3,7 +3,8 @@
     "allow": [
       "Bash(winget install:*)",
       "Bash(where gh:*)",
-      "Read(//c/Program Files/GitHub CLI/**)"
+      "Read(//c/Program Files/GitHub CLI/**)",
+      "Bash(tree:*)"
     ]
   }
 }

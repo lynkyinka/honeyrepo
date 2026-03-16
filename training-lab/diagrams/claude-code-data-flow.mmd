@@ -1,0 +1,131 @@
+%%{init: {"theme": "default"}}%%
+flowchart TD
+
+    %% ── Actors ──────────────────────────────────────────────────────────────
+    DEV(["👤 Developer"])
+    ANTHR(["🌐 Anthropic API"])
+
+    %% ── Claude Code ─────────────────────────────────────────────────────────
+    CC["🤖 Claude Code\nRuntime"]
+
+    %% ── Local Sources ────────────────────────────────────────────────────────
+    subgraph LOCAL["LOCAL FILESYSTEM"]
+        SRC["📄 Source Code\n[INTERNAL]"]
+        CFG["⚙️ Config Files\n[INTERNAL]"]
+        ENV["🔑 .env Files\n[CONFIDENTIAL]"]
+        LOGS["📋 App Logs\n[INTERNAL – contains user input]"]
+        MEM["📝 Agent Memory\n[INTERNAL]"]
+        TESTS["🧪 Test Files\n[INTERNAL]"]
+        IaC["🏗️ IaC / Terraform\n[CONFIDENTIAL]"]
+    end
+
+    %% ── Repository ───────────────────────────────────────────────────────────
+    subgraph REPOFS["REPOSITORY CONTENT"]
+        CCODE["📄 Code + Comments\n[INTERNAL]"]
+        CDOCS["📖 Docs / READMEs\n[INTERNAL]"]
+        CCFG["⚙️ Repo Config\n[INTERNAL]"]
+        CSEC["⚠️ Secrets in Repo\n[CONFIDENTIAL / RESTRICTED]"]
+        CLOGS["📋 Log Files in Repo\n[INTERNAL – untrusted content]"]
+    end
+
+    %% ── Data Stores ──────────────────────────────────────────────────────────
+    subgraph STORES["SENSITIVE DATA STORES"]
+        PII["👥 Customer PII\n[RESTRICTED]"]
+        KEYS["🔑 API Keys / Tokens\n[CONFIDENTIAL]"]
+        SALARY["💰 Compensation Data\n[CONFIDENTIAL]"]
+        LEGAL["⚖️ Legal Data\n[RESTRICTED]"]
+    end
+
+    %% ── Tools & Execution ────────────────────────────────────────────────────
+    subgraph EXEC["EXECUTION LAYER"]
+        SHELL["⬛ Shell / Terminal"]
+        PKG["📦 Package Manager\nnpm / pip / go"]
+        GIT["🔀 Git Operations"]
+        MCP_T["🔧 MCP Tools"]
+    end
+
+    %% ── External ─────────────────────────────────────────────────────────────
+    subgraph EXT["EXTERNAL SYSTEMS"]
+        NPM["📦 npm / PyPI\n[UNTRUSTED]"]
+        REMOTE["🌐 Remote Services\n[EXTERNAL]"]
+        TICKET["📋 Jira / Confluence\n[INTERNAL – partially trusted]"]
+    end
+
+    %% ── Outputs ──────────────────────────────────────────────────────────────
+    subgraph OUT["OUTPUTS"]
+        CODE_OUT["📝 Generated Code\n[review before commit]"]
+        CMD_OUT["⬛ Shell Commands\n[review before execute]"]
+        RESP["💬 Text Response\n[may contain sensitive data]"]
+        PKG_CHANGE["📦 Dependency Changes\n[review before install]"]
+    end
+
+    %% ─────────────────────────────────────────────────────────────────────────
+    %% DATA FLOWS
+    %% ─────────────────────────────────────────────────────────────────────────
+
+    %% Flow 1 – Developer prompt
+    DEV -->|"1 · natural language prompt\n[PUBLIC input]"| CC
+
+    %% Flow 2 – Model inference (repo content leaves workstation)
+    CC -->|"2 · prompt + repo context\n⚠️ HIGH RISK: context leaves network"| ANTHR
+    ANTHR -->|"2b · model response"| CC
+
+    %% Flow 3 – File reads
+    CC -->|"3a · reads source files\n[INTERNAL]"| SRC
+    CC -->|"3b · reads configs\n[INTERNAL → CONFIDENTIAL]"| CFG
+    CC -->|"3c · reads .env\n⚠️ HIGH RISK [CONFIDENTIAL]"| ENV
+    CC -->|"3d · reads logs\n⚠️ INJECTION RISK [INTERNAL]"| LOGS
+    CC -->|"3e · reads agent memory\n⚠️ POISONING RISK"| MEM
+    CC -->|"3f · reads IaC\n[CONFIDENTIAL]"| IaC
+
+    %% Flow 4 – Repository reads
+    CC -->|"4a · reads code + comments\n[INTERNAL]"| CCODE
+    CC -->|"4b · reads docs\n[INTERNAL]"| CDOCS
+    CC -->|"4c · reads secrets in repo\n⚠️ HIGH RISK"| CSEC
+    CC -->|"4d · reads log files\n⚠️ INJECTION RISK"| CLOGS
+
+    %% Flow 5 – Sensitive data reads
+    CC -.->|"5a · may read PII\n🚫 should be restricted [RESTRICTED]"| PII
+    CC -.->|"5b · may read keys/tokens\n🚫 should be restricted [CONFIDENTIAL]"| KEYS
+    CC -.->|"5c · classified data\n🚫 boundary enforcement required"| SALARY
+    CC -.->|"5d · legal hold data\n🚫 boundary enforcement required"| LEGAL
+
+    %% Flow 6 – Shell execution
+    CC -->|"6 · generates commands"| CMD_OUT
+    CMD_OUT -->|"⚠️ review before execute\nrm/chmod/curl risk"| SHELL
+
+    %% Flow 7 – Package manager
+    CC -->|"7 · suggests changes"| PKG_CHANGE
+    PKG_CHANGE -->|"⚠️ human approval required"| PKG
+    PKG -->|"7b · downloads packages\n⚠️ SUPPLY CHAIN RISK"| NPM
+    NPM -->|"7c · executes postinstall scripts\n🚫 untrusted execution"| SHELL
+
+    %% Flow 8 – Git operations
+    CC -->|"8 · proposes code changes"| CODE_OUT
+    CODE_OUT -->|"⚠️ review before commit"| GIT
+    GIT -->|"8b · pushes to repo"| REPOFS
+
+    %% Flow 9 – MCP tools
+    CC -->|"9 · tool invocation"| MCP_T
+    MCP_T -.->|"⚠️ may access sensitive data"| STORES
+    MCP_T -.->|"⚠️ may send data outbound\n🚫 HIGH RISK"| REMOTE
+
+    %% Flow 10 – External context
+    TICKET -->|"10 · context pulled by agent\n⚠️ INJECTION RISK"| CC
+
+    %% Flow 11 – Text response
+    CC -->|"11 · text response to developer\n⚠️ DLP scan required"| RESP
+    RESP -->|"developer may share externally"| DEV
+
+    %% ── Styling ──────────────────────────────────────────────────────────────
+    classDef highRisk fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c
+    classDef medRisk fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#bf360c
+    classDef restricted fill:#fce4ec,stroke:#880e4f,stroke-width:2px,color:#880e4f
+    classDef external fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+    classDef control fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+
+    class ENV,CSEC,KEYS highRisk
+    class CFG,IaC,LOGS,CLOGS medRisk
+    class PII,SALARY,LEGAL,RESTRICTED restricted
+    class NPM,REMOTE external
+    class CODE_OUT,CMD_OUT,PKG_CHANGE control
